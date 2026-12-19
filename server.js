@@ -1,4 +1,7 @@
 require('dotenv').config()
+// JWT signing secret comes only from .env – refuse to start without it (no hard-coded fallback)
+if (!process.env.JWT_SECRET) { console.error('FATAL: JWT_SECRET is not set in /opt/helpdesk/.env – refusing to start'); process.exit(1) }
+const JWT_SECRET = process.env.JWT_SECRET
 const express    = require('express')
 const cors       = require('cors')
 const { Pool }   = require('pg')
@@ -122,7 +125,7 @@ const authenticate = (req, res, next) => {
   if (!header) return res.status(401).json({ error: 'No token' })
   const token = header.split(' ')[1]
   try {
-    req.user = jwt.verify(token, process.env.JWT_SECRET || 'tanzindia_helpdesk_secret_2026')
+    req.user = jwt.verify(token, JWT_SECRET)
     next()
   } catch {
     return res.status(401).json({ error: 'Invalid token' })
@@ -543,7 +546,7 @@ app.post('/auth/login', async (req, res) => {
             const adRole = 'staff'
             const token = jwt.sign(
               { id: dbUser.id, staff_id: dbUser.staff_id, name: dbUser.name, role: adRole, email: dbUser.email },
-              process.env.JWT_SECRET || 'tanzindia_helpdesk_secret_2026',
+              JWT_SECRET,
               { expiresIn: '12h' }
             )
             return res.json({ token, user: { id: dbUser.id, staff_id: dbUser.staff_id, name: dbUser.name, full_name: dbUser.name, role: adRole, email: dbUser.email, department: dbUser.department }, auth_source: 'ad' })
@@ -567,7 +570,7 @@ app.post('/auth/login', async (req, res) => {
     await pool.query('UPDATE users SET last_login=NOW() WHERE id=$1', [user.id])
     const token = jwt.sign(
       { id: user.id, staff_id: user.staff_id, name: user.name, role: user.role, email: user.email },
-      process.env.JWT_SECRET || 'tanzindia_helpdesk_secret_2026',
+      JWT_SECRET,
       { expiresIn: '12h' }
     )
     res.json({ token, user: { id: user.id, staff_id: user.staff_id, name: user.name, full_name: user.name, role: user.role, email: user.email, department: user.department }, auth_source: 'local' })
