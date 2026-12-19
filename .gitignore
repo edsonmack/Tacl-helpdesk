@@ -1,0 +1,51 @@
+# --- never commit secrets ---
+.env
+.env*
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.csr
+*.jks
+id_rsa*
+id_ed25519*
+*_ed25519*
+*_rsa*
+*.secret
+*secret*.json
+credentials*
+*password*.txt
+.npmrc
+.pgpass
+# --- dependencies / builds ---
+node_modules/
+dist/
+build/
+.vite/
+.cache/
+coverage/
+# --- logs, uploads, backups, data dumps ---
+logs/
+*.log
+uploads/
+backup*/
+backups/
+*.bak
+*.bak-*
+*.orig
+*.sql
+*.dump
+*.tgz
+*.tar
+*.tar.gz
+*.zip
+# --- editor / OS ---
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# --- helpdesk scripts with hard-coded passwords: keep off GitHub ---
+seed-passwords.js
+reset-admin.js
